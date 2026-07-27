@@ -6,7 +6,7 @@ public class Main {
 
     static class Trie{
 
-        Trie[] children = new Trie[26];
+        Trie[] children = new Trie[128];
         boolean isWord;
     }
 
@@ -35,18 +35,32 @@ public class Main {
         return root;
     }
 
-    private static boolean search(String word){
+    private static boolean dfs(int i, String wrd, Trie node){
 
-        Trie curr = root;
+        if(node == null) return false;
 
-        for(char ch: word.toCharArray()){
+        if(i == wrd.length()) return node.isWord;
 
-            if(curr.children[ch-'a'] == null) return false;
+        char ch = wrd.charAt(i);
 
-            curr = curr.children[ch-'a'];
+        if(ch == '.'){
+
+            for(Trie child: node.children){
+
+                if(child != null && dfs(i+1,wrd,child)){
+                    return true;
+                }
+            }
+
+            return false;
         }
 
-        return curr.isWord;
+        return dfs(i+1,wrd,node.children[ch-'a']);
+    }
+
+    private static boolean search(String word){
+
+        return dfs(0,word,root);
     }
 
     public static void main(String[] args) {
@@ -66,11 +80,16 @@ public class Main {
 
         build(wordList);
 
-        System.out.println("Enter word for searching: ");
-        String str = sc.next();
+        do {
 
-        if(search(str)) System.out.println("word found!!!");
-        else System.out.println("word not found!!");
+            System.out.println("Enter word for searching: ");
+            String str = sc.next();
+
+            if(str.isEmpty()) break;
+
+            if (search(str)) System.out.println("word found!!!");
+            else System.out.println("word not found!!");
+        }while (true);
 
     }
 }
